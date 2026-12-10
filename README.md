@@ -1,6 +1,6 @@
 # Alias Post
 
-Generate a different email alias for each website, such as `bookshop.k6m4t8p2qx@example.com`. Aliases and their labels are saved in your browser. Forwarding lets you receive signup messages in your normal inbox without entering your personal email on the signup form.
+Create site-specific aliases for an inbox you already own. The available domains are `gmail.com`, `hotmail.com`, `yahoo.com`, `outlook.com`, `live.com`, and `msn.com`. Alias Post runs in your browser and saves your aliases there.
 
 ## Run locally
 
@@ -10,12 +10,9 @@ From this directory, run:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [http://localhost:8000](http://localhost:8000). Demo mode creates addresses at the reserved domain `example.com`. Those addresses can't receive email.
+Open [http://localhost:8000](http://localhost:8000).
 
 ## Receive email
 
-1. Enable inbound email routing on a domain you own. A dedicated alias domain keeps catch-all traffic separate from other mail.
-2. Set the catch-all rule to forward to your verified inbox. Any address on that domain without its own routing rule will use the catch-all rule. [Cloudflare setup](https://developers.cloudflare.com/email-service/get-started/route-emails/) · [Catch-all rule](https://developers.cloudflare.com/email-service/configuration/email-routing-addresses/#catch-all-rule)
-3. In **Mail forwarding settings**, save your routing domain. Generate an alias and send it a test message from a separate mailbox. Confirm that the message reaches your inbox before using it on a signup form.
-
-Some websites may reject aliases or domains they don't recognize. The app generates addresses for incoming mail. Your mailbox may expose your personal address if you reply from it. Catch-all forwarding is configured at the mail provider and continues when this app is closed.
+- **Gmail and Microsoft**. Select the provider and enter the username from your existing mailbox. The app adds a unique plus tag, such as `yourname+bookshopk6m4t8p2@gmail.com`. Messages go to your existing inbox. The alias shows your username, and some sites reject plus addressing. [Gmail aliases](https://support.google.com/mail/answer/22370?hl=en) · [Microsoft site-specific addresses](https://support.microsoft.com/en-au/outlook/send-email-from-a-different-address-in-outlook-com#using-site-specific-email-addresses-in-outlookcom)
+- **Yahoo Mail**. Use the disposable nickname from Yahoo Mail settings. Alias Post suggests a keyword and the matching disposable address. Add that keyword to **Settings → Mailboxes → Disposable email addresses** in Yahoo Mail before using the address. Availability depends on your Yahoo account and region. [Yahoo Mail disposable addresses](https://help.yahoo.com/kb/new-yahoo-mail/create-edit-delete-temporary-email-addresses-yahoo-mail-sln36718.html)

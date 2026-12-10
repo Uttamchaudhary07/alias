@@ -11,18 +11,33 @@
 <body>
   <header class="site-header">
     <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">@</span> Alias Post</a>
-    <span id="mode" class="mode">Demo mode</span>
   </header>
   <main>
     <section class="intro" aria-labelledby="title">
       <h1 id="title">A new address.<br><em>Same inbox.</em></h1>
-      <p>Create a unique email alias for each site and keep your personal address private.</p>
+      <p>Create site-specific aliases for Gmail, Yahoo, or a Microsoft inbox you own.</p>
     </section>
 
     <section class="panel generator" aria-labelledby="generate-title">
       <h2 id="generate-title">Generate an alias</h2>
-      <p id="domain-note">Demo aliases use example.com and can’t receive email.</p>
       <form id="generator">
+        <div class="field">
+          <label for="provider">Email provider</label>
+          <select id="provider" name="provider">
+            <option value="gmail.com">Gmail</option>
+            <option value="hotmail.com">Hotmail</option>
+            <option value="yahoo.com">Yahoo Mail</option>
+            <option value="outlook.com">Outlook.com</option>
+            <option value="live.com">Microsoft Live</option>
+            <option value="msn.com">MSN</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="account-label" for="account">Mailbox username</label>
+          <input id="account" name="account" required maxlength="64" placeholder="e.g. yourname" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="provider-note">
+        </div>
+        <p id="provider-note" class="provider-note">Use the part of your existing email before the @. Plus aliases show that username, and some sites reject + addresses.</p>
+        <a id="yahoo-guide" class="provider-note" href="https://help.yahoo.com/kb/new-yahoo-mail/create-edit-delete-temporary-email-addresses-yahoo-mail-sln36718.html" target="_blank" rel="noopener noreferrer" hidden>Set up disposable addresses in Yahoo Mail ↗</a>
         <div class="field">
           <label for="label">Website or label <span>(optional)</span></label>
           <input id="label" maxlength="60" placeholder="e.g. Bookshop" autocomplete="off">
@@ -37,20 +52,6 @@
       <p id="empty">New aliases will appear here, ready to copy.</p>
       <ul id="aliases"></ul>
     </section>
-
-    <details class="panel settings" id="settings">
-      <summary>Mail forwarding settings</summary>
-      <p>Set up catch-all forwarding on a domain you own, then enter that domain here. Send a test message to a generated alias before using it for a signup.</p>
-      <form id="domain-form">
-        <div class="field">
-          <label for="domain">Forwarding domain</label>
-          <input id="domain" type="text" placeholder="mail.yourdomain.com" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" aria-describedby="domain-status">
-        </div>
-        <button type="submit" class="secondary">Save domain</button>
-      </form>
-      <p id="domain-status" class="status" role="status"></p>
-      <a href="https://developers.cloudflare.com/email-service/configuration/email-routing-addresses/#catch-all-rule" target="_blank" rel="noopener noreferrer">Cloudflare catch-all setup ↗</a>
-    </details>
   </main>
 </body>
 </html>

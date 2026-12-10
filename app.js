@@ -1,47 +1,40 @@
-const storageKey = "alias-post";
-const demoDomain = "example.com";
+const storageKey = "alias-post-provider-aliases";
 const suffixAlphabet = "abcdefghijkmnpqrstuvwxyz23456789";
-const reservedSuffix = /\.(?:example|invalid|localhost|test)$/;
-const reservedDomains = /(?:^|\.)example\.(?:com|net|org)$/;
-const domainPattern = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z](?:[a-z\d-]{0,61}[a-z\d])?$/;
+const supportedDomains = new Set(["gmail.com", "hotmail.com", "yahoo.com", "outlook.com", "live.com", "msn.com"]);
+const mailboxPatterns = {
+  gmail: /^[a-z0-9]+(?:\.[a-z0-9]+)*$/,
+  microsoft: /^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/,
+  yahoo: /^[a-z0-9][a-z0-9._-]*$/,
+};
 
 const generator = document.querySelector("#generator");
+const provider = document.querySelector("#provider");
+const accountInput = document.querySelector("#account");
+const accountLabel = document.querySelector("#account-label");
+const providerNote = document.querySelector("#provider-note");
+const yahooGuide = document.querySelector("#yahoo-guide");
 const labelInput = document.querySelector("#label");
 const status = document.querySelector("#status");
-const domainForm = document.querySelector("#domain-form");
-const domainInput = document.querySelector("#domain");
-const domainStatus = document.querySelector("#domain-status");
-const domainNote = document.querySelector("#domain-note");
-const mode = document.querySelector("#mode");
 const empty = document.querySelector("#empty");
 const list = document.querySelector("#aliases");
 
-let state = { domain: "", aliases: [] };
+let aliases = [];
 
 try {
   const saved = localStorage.getItem(storageKey);
-  if (saved) state = JSON.parse(saved);
+  if (saved) aliases = JSON.parse(saved);
 } catch {
   status.textContent = "Saved aliases are unavailable in this browser.";
 }
 
-function save(next, feedback) {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(next));
-    state = next;
-    return true;
-  } catch {
-    feedback.textContent = "This browser couldn’t save your changes. Check your storage settings and try again.";
-    return false;
-  }
-}
-
-function renderDomain() {
-  domainInput.value = state.domain;
-  mode.textContent = state.domain ? "Custom domain" : "Demo mode";
-  domainNote.textContent = state.domain
-    ? `Creating aliases at ${state.domain}. Delivery depends on your forwarding setup.`
-    : "Demo aliases use example.com and can’t receive email.";
+function updateProvider() {
+  const yahoo = provider.value === "yahoo.com";
+  accountLabel.textContent = yahoo ? "Yahoo disposable nickname" : "Mailbox username";
+  accountInput.placeholder = yahoo ? "e.g. your disposable nickname" : "e.g. yourname";
+  providerNote.textContent = yahoo
+    ? "Use the disposable nickname from Yahoo Mail settings. Add the generated keyword there to activate the address."
+    : "Use the part of your existing email before the @. Plus aliases show that username, and some sites reject + addresses.";
+  yahooGuide.hidden = !yahoo;
 }
 
 function renderAlias(alias) {
@@ -52,7 +45,7 @@ function renderAlias(alias) {
   const copy = document.createElement("button");
 
   label.textContent = alias.label || "Unlabeled alias";
-  address.textContent = alias.address + (alias.demo ? " · Demo" : "");
+  address.textContent = alias.address;
   copy.textContent = "Copy";
   copy.className = "secondary copy";
   copy.setAttribute("aria-label", `Copy ${alias.address}`);
@@ -68,51 +61,71 @@ function renderAlias(alias) {
   });
 
   details.append(label, address);
+  if (alias.yahooKeyword) {
+    const setup = document.createElement("span");
+    setup.textContent = `Add the keyword ${alias.yahooKeyword} in Yahoo Mail to activate this address.`;
+    details.append(setup);
+  }
   item.append(details, copy);
   return item;
 }
 
-generator.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const label = labelInput.value.trim();
-  const domain = state.domain || demoDomain;
-  const prefix = label.toLowerCase().normalize("NFKD")
-    .replace(/\p{Mark}/gu, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .slice(0, Math.min(24, 242 - domain.length))
-    .replace(/^-+|-+$/g, "") || "hello";
-
-  const aliases = new Set(state.aliases.map((alias) => alias.address));
-  let address;
-  do {
-    const random = crypto.getRandomValues(new Uint8Array(10));
-    const suffix = Array.from(random, (byte) => suffixAlphabet[byte & 31]).join("");
-    address = `${prefix}.${suffix}@${domain}`;
-  } while (aliases.has(address));
-
-  const alias = { label, address, demo: !state.domain };
-  if (!save({ ...state, aliases: [alias, ...state.aliases] }, status)) return;
-  list.prepend(renderAlias(alias));
-  empty.hidden = true;
-  status.textContent = `Created ${address}.`;
-  labelInput.value = "";
+provider.addEventListener("change", () => {
+  accountInput.value = "";
+  status.textContent = "";
+  updateProvider();
 });
 
-domainForm.addEventListener("submit", (event) => {
+generator.addEventListener("submit", (event) => {
   event.preventDefault();
-  const domain = domainInput.value.trim().toLowerCase();
-  if (domain && (domain.length > 230 || !domainPattern.test(domain)
-    || reservedDomains.test(domain) || reservedSuffix.test(domain))) {
-    domainStatus.textContent = "Enter a public domain you own, such as mail.yourdomain.com.";
+  const domain = provider.value;
+  if (!supportedDomains.has(domain)) {
+    status.textContent = "Choose a supported email provider.";
     return;
   }
 
-  if (save({ ...state, domain }, domainStatus)) {
-    renderDomain();
-    domainStatus.textContent = domain ? "Forwarding domain saved." : "Demo mode restored.";
+  const yahoo = domain === "yahoo.com";
+  const pattern = yahoo ? mailboxPatterns.yahoo : domain === "gmail.com" ? mailboxPatterns.gmail : mailboxPatterns.microsoft;
+  const account = accountInput.value.trim().toLowerCase();
+  const maxPrefixLength = Math.min(18, 64 - account.length - 9);
+  if (!pattern.test(account) || maxPrefixLength < 1) {
+    status.textContent = yahoo
+      ? "Enter your Yahoo disposable nickname from Yahoo Mail settings."
+      : "Enter the username of your existing inbox, before the @.";
+    accountInput.focus();
+    return;
   }
+
+  const label = labelInput.value.trim();
+  const prefix = label.toLowerCase().normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "")
+    .slice(0, maxPrefixLength) || "mail".slice(0, maxPrefixLength);
+  const existing = new Set(aliases.map((alias) => alias.address));
+  let tag;
+  let address;
+
+  do {
+    const random = crypto.getRandomValues(new Uint8Array(8));
+    const suffix = Array.from(random, (byte) => suffixAlphabet[byte & 31]).join("");
+    tag = prefix + suffix;
+    address = `${account}${yahoo ? "-" : "+"}${tag}@${domain}`;
+  } while (existing.has(address));
+
+  const alias = { label, address, yahooKeyword: yahoo ? tag : "" };
+  const next = [alias, ...aliases];
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(next));
+  } catch {
+    status.textContent = "This browser couldn’t save your alias. Check your storage settings and try again.";
+    return;
+  }
+  aliases = next;
+  list.prepend(renderAlias(alias));
+  empty.hidden = true;
+  status.textContent = yahoo ? `Prepared ${address}. Activate it in Yahoo Mail before using it.` : `Created ${address}.`;
+  labelInput.value = "";
 });
 
-renderDomain();
-empty.hidden = state.aliases.length > 0;
-list.append(...state.aliases.map(renderAlias));
+updateProvider();
+empty.hidden = aliases.length > 0;
+list.append(...aliases.map(renderAlias));
