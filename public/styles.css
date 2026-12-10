@@ -147,3 +147,31 @@ button:hover { background: #173829; }
   main { padding-top: 39px; }
   form { grid-template-columns: minmax(0, 1fr); }
 }
+
+[hidden] { display: none !important; }
+
+.address-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+#address { margin: 0; font-weight: 650; color: var(--green); overflow-wrap: anywhere; }
+
+#messages li { display: block; }
+
+#messages summary { cursor: pointer; font-weight: 650; overflow-wrap: anywhere; }
+
+#messages pre {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--paper);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+footer { font-size: .88rem; }

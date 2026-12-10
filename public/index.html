@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>Alias Post</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="inbox.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">@</span> Alias Post</a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">A Gmail alias.<br><em>A private inbox.</em></h1>
+      <p>Generate an address and receive verification emails here. No personal email required.</p>
+    </section>
+
+    <section class="panel generator" aria-labelledby="address-title">
+      <h2 id="address-title">Your address</h2>
+      <div class="address-row">
+        <p id="address" hidden></p>
+        <button type="button" id="generate">Generate Gmail address <span aria-hidden="true">↗</span></button>
+        <button type="button" class="secondary" id="copy" hidden>Copy address</button>
+      </div>
+      <p id="expiry">Your inbox is available in this browser for 24 hours after you generate an address.</p>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="history" aria-labelledby="inbox-title">
+      <div class="address-row">
+        <h2 id="inbox-title">Inbox</h2>
+        <button type="button" class="secondary" id="refresh" hidden>Refresh inbox</button>
+      </div>
+      <p id="empty">Generate an address to start receiving mail.</p>
+      <ul id="messages"></ul>
+    </section>
+    <footer><a href="/provider-aliases.html">Aliases for an inbox you own</a></footer>
+  </main>
+</body>
+</html>
