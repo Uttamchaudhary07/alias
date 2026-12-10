@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Alias Post</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">@</span> Alias Post</a>
+    <span id="mode" class="mode">Demo mode</span>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">A new address.<br><em>Same inbox.</em></h1>
+      <p>Create a unique email alias for each site and keep your personal address private.</p>
+    </section>
+
+    <section class="panel generator" aria-labelledby="generate-title">
+      <h2 id="generate-title">Generate an alias</h2>
+      <p id="domain-note">Demo aliases use example.com and can’t receive email.</p>
+      <form id="generator">
+        <div class="field">
+          <label for="label">Website or label <span>(optional)</span></label>
+          <input id="label" maxlength="60" placeholder="e.g. Bookshop" autocomplete="off">
+        </div>
+        <button type="submit">Generate alias <span aria-hidden="true">↗</span></button>
+      </form>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="history" aria-labelledby="saved-title">
+      <h2 id="saved-title">Saved aliases</h2>
+      <p id="empty">New aliases will appear here, ready to copy.</p>
+      <ul id="aliases"></ul>
+    </section>
+
+    <details class="panel settings" id="settings">
+      <summary>Mail forwarding settings</summary>
+      <p>Set up catch-all forwarding on a domain you own, then enter that domain here. Send a test message to a generated alias before using it for a signup.</p>
+      <form id="domain-form">
+        <div class="field">
+          <label for="domain">Forwarding domain</label>
+          <input id="domain" type="text" placeholder="mail.yourdomain.com" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" aria-describedby="domain-status">
+        </div>
+        <button type="submit" class="secondary">Save domain</button>
+      </form>
+      <p id="domain-status" class="status" role="status"></p>
+      <a href="https://developers.cloudflare.com/email-service/configuration/email-routing-addresses/#catch-all-rule" target="_blank" rel="noopener noreferrer">Cloudflare catch-all setup ↗</a>
+    </details>
+  </main>
+</body>
+</html>
